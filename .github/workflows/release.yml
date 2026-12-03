@@ -1,0 +1,70 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag (e.g. v0.1.0)"
+        required: true
+        default: "v0.1.0"
+
+permissions:
+  contents: write
+
+jobs:
+  build-linux-x86_64:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Wayland, XKB, and GLES dev dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libxkbcommon-dev \
+            libwayland-dev \
+            libegl-dev \
+            libgles-dev \
+            libdrm-dev \
+            libfontconfig-dev \
+            pkg-config
+
+      - name: Install Rust stable toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Cargo registry and build artifacts
+        uses: Swatinem/rust-cache@v2
+
+      - name: Run workspace test suite
+        run: cargo test --workspace
+
+      - name: Build optimized release binaries
+        run: cargo build --workspace --release
+
+      - name: Package release assets
+        env:
+          TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+        run: |
+          mkdir -p dist
+          cp target/release/wm-core target/release/wm-tui target/release/wm-ui dist/
+          tar -C dist -czf "dist/crabwm-${TAG}-linux-x86_64.tar.gz" wm-core wm-tui wm-ui
+          (cd dist && sha256sum wm-core wm-tui wm-ui "crabwm-${TAG}-linux-x86_64.tar.gz" > SHA256SUMS.txt)
+          ls -lh dist/
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/* --clobber
+          else
+            gh release create "$TAG" \
+              --title "CrabWM ${TAG} (v1 MVP)" \
+              --notes "CrabWM ${TAG} Linux x86_64 release binaries (\`wm-core\`, \`wm-tui\`, \`wm-ui\`), archive, and SHA-256 checksums." \
+              dist/*
+          fi
