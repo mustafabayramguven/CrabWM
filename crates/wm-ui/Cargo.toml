@@ -1,0 +1,18 @@
+[package]
+name = "wm-ui"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+wm-ipc.workspace = true
+slint.workspace = true
+smithay-client-toolkit.workspace = true
+calloop.workspace = true
+wayland-client.workspace = true
+anyhow.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+
+[build-dependencies]
+slint-build.workspace = true

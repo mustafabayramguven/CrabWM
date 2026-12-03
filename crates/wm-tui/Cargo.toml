@@ -1,0 +1,13 @@
+[package]
+name = "wm-tui"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+wm-ipc.workspace = true
+ratatui.workspace = true
+crossterm.workspace = true
+anyhow.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true

@@ -1,0 +1,56 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/wm-ipc",
+    "crates/wm-core",
+    "crates/wm-tui",
+    "crates/wm-ui",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+
+[workspace.dependencies]
+# Internal shared IPC & config crate
+wm-ipc = { path = "crates/wm-ipc" }
+
+# Wayland compositor stack (pinned to match smithay 0.7.0 exactly)
+smithay = { version = "=0.7.0", default-features = false, features = ["backend_winit", "desktop", "renderer_gl", "wayland_frontend"] }
+calloop = { version = "=0.14.5", features = ["signals"] }
+wayland-server = "=0.31.14"
+wayland-client = "=0.31.15"
+wayland-protocols = { version = "=0.32.13", features = ["server", "staging", "unstable"] }
+wayland-protocols-wlr = { version = "=0.3.12", features = ["server"] }
+xkbcommon = { version = "=0.8.0", features = ["wayland"] }
+xcursor = "=0.3.11"
+cursor-icon = "=1.2.0"
+
+# TUI client stack
+ratatui = "=0.30.2"
+crossterm = "=0.29.0"
+
+# Slint layer-shell UI client stack (software renderer -> ultra-lightweight, no GPU/Qt bloat)
+slint = { version = "=1.19.1", default-features = false, features = ["std", "renderer-software", "compat-1-2"] }
+slint-build = { version = "=1.19.1", default-features = false, features = ["renderer-software", "compat-1-18"] }
+smithay-client-toolkit = { version = "=0.21.1", default-features = false, features = ["calloop", "xkbcommon"] }
+
+# Serialization, config, hot-reload, matching & diagnostics
+serde = { version = "=1.0.229", features = ["derive"] }
+serde_json = "=1.0.154"
+toml = "=1.2.3"
+notify = "=9.0.0"
+regex = "=1.13.2"
+globset = "=0.4.22"
+bitflags = "=2.13.2"
+tracing = "=0.1.44"
+tracing-subscriber = { version = "=0.3.23", features = ["env-filter"] }
+anyhow = "=1.0.105"
+thiserror = "=2.0.21"
+
+[profile.release]
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = true
